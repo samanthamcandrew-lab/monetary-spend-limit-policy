@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Token budget">
+  <rect width="48" height="48" rx="8" fill="#4A148C"/>
+  <text x="8" y="32" font-family="sans-serif" font-size="22" fill="#E1BEE7">tok</text>
+  <path fill="#CE93D8" d="M34 8v32h-4V8h4z"/>
+</svg>

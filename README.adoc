@@ -1,0 +1,53 @@
+= Monetary Spend Limit Policy
+
+Gravitee APIM 4.x policy that caps *USD spend* per subject over a *daily*, *weekly*, or *monthly* UTC window. When the cap is reached, the gateway stops the request and returns a configurable message (for example, *"You have reached your daily limit, please reach out to your manager."*).
+
+* **Subject:** resolved with Gravitee Expression Language (`subjectExpression`), e.g. `{#context.attributes['client_id']}` or `{#context.attributes['group_id']}`. Use Assign Attributes or your authentication plan to populate the attribute before this policy runs.
+* **Spend tracking:** in-memory per gateway node; charges OpenAI-style `usage` from the *response* body using configurable input/output prices per million tokens.
+* **Phases:** add this policy to both the *request* and *response* steps on LLM proxy chat flows (request checks the cap; response records usage cost).
+
+== Configuration highlights
+
+|===
+| Field | Purpose
+
+| `subjectExpression` | EL for client id, group id, etc.
+| `budgetPeriod` | `daily`, `weekly`, or `monthly` (UTC)
+| `budgetAmountUsd` | Cap in USD for the period
+| `dailyLimitMessage` / `weeklyLimitMessage` / `monthlyLimitMessage` | User-facing message when exceeded
+| `inputPricePerMillionTokens` / `outputPricePerMillionTokens` | Derive USD from response `usage`
+|===
+
+Response header `X-Monetary-Spend-Limit` is set to `ok` or `exceeded` for quick checks (`curl -i`).
+
+== Build & install
+
+[source,bash]
+----
+mvn clean package
+cp target/monetary-spend-limit-policy-*.zip $GRAVITEE/plugins-ext/
+----
+
+Restart gateway and management API so Policy Studio lists *Monetary Spend Limit Policy*.
+
+== Example (Policy Studio JSON fragment)
+
+[source,json]
+----
+{
+  "policy": "monetary-spend-limit",
+  "configuration": {
+    "subjectExpression": "{#context.attributes['client_id']}",
+    "budgetPeriod": "daily",
+    "budgetAmountUsd": 25,
+    "dailyLimitMessage": "You have reached your daily limit, please reach out to your manager.",
+    "weeklyLimitMessage": "You have reached your weekly limit, please reach out to your manager.",
+    "monthlyLimitMessage": "You have reached your monthly limit, please reach out to your manager.",
+    "inputPricePerMillionTokens": 0.4,
+    "outputPricePerMillionTokens": 0.8,
+    "limitExceededStatusCode": 429
+  }
+}
+----
+
+For group-based limits, set `subjectExpression` to `{#context.attributes['group_id']}` and populate `group_id` upstream.

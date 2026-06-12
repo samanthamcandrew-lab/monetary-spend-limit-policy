@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "subjectExpression": {
+      "title": "Subject (EL)",
+      "description": "Expression Language that resolves to the spend subject id (per client, group, etc.). Examples: {#context.attributes['client_id']}, {#context.attributes['group_id']}, {#request.headers['X-Client-Id'][0]}. Set client_id or group_id via Assign Attributes or your security plan before this policy runs.",
+      "type": "string",
+      "default": "{#context.attributes['client_id']}"
+    },
+    "budgetPeriod": {
+      "title": "Budget period",
+      "description": "Calendar window in UTC for the monetary cap.",
+      "type": "string",
+      "enum": ["daily", "weekly", "monthly"],
+      "default": "daily"
+    },
+    "budgetAmountUsd": {
+      "title": "Budget amount (USD)",
+      "description": "Maximum USD spend allowed in the selected period for each resolved subject (in-memory; per gateway node).",
+      "type": "number",
+      "minimum": 0,
+      "default": 10
+    },
+    "dailyLimitMessage": {
+      "title": "Daily limit message",
+      "description": "Message returned when the daily cap is exceeded.",
+      "type": "string",
+      "default": "You have reached your daily limit, please reach out to your manager."
+    },
+    "weeklyLimitMessage": {
+      "title": "Weekly limit message",
+      "description": "Message returned when the weekly cap is exceeded.",
+      "type": "string",
+      "default": "You have reached your weekly limit, please reach out to your manager."
+    },
+    "monthlyLimitMessage": {
+      "title": "Monthly limit message",
+      "description": "Message returned when the monthly cap is exceeded.",
+      "type": "string",
+      "default": "You have reached your monthly limit, please reach out to your manager."
+    },
+    "inputPricePerMillionTokens": {
+      "title": "Input price (USD per 1M tokens)",
+      "description": "Used with response usage to estimate call cost (align with your LLM endpoint model pricing).",
+      "type": "number",
+      "minimum": 0,
+      "default": 0.4
+    },
+    "outputPricePerMillionTokens": {
+      "title": "Output price (USD per 1M tokens)",
+      "description": "Used with response usage to estimate call cost (align with your LLM endpoint model pricing).",
+      "type": "number",
+      "minimum": 0,
+      "default": 0.8
+    },
+    "limitExceededStatusCode": {
+      "title": "HTTP status when limit exceeded",
+      "description": "Status code returned to the client when the cap is reached (default 429).",
+      "type": "integer",
+      "minimum": 400,
+      "maximum": 599,
+      "default": 429
+    }
+  },
+  "required": [
+    "subjectExpression",
+    "budgetPeriod",
+    "budgetAmountUsd",
+    "dailyLimitMessage",
+    "weeklyLimitMessage",
+    "monthlyLimitMessage"
+  ]
+}
